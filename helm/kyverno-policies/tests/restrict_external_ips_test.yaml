@@ -1,0 +1,36 @@
+suite: restrict-external-ips failurePolicy
+templates:
+  - templates/supplemental/restrict-external-ips.yaml
+tests:
+  - it: leaves failurePolicy unset by default, so Kyverno keeps its Fail default
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: ClusterPolicy
+      - notExists:
+          path: spec.failurePolicy
+      - equal:
+          path: spec.validationFailureAction
+          value: Audit
+
+  # helm-unittest renders with the chart's values.schema.json, so this case also fails
+  # when the schema rejects the key (the bug fixed here: the schema only allowed enabled and mode).
+  - it: sets failurePolicy Ignore when configured
+    set:
+      supplementalSecurityPolicies.policies.restrict-external-ips.failurePolicy: Ignore
+    asserts:
+      - equal:
+          path: spec.failurePolicy
+          value: Ignore
+      - equal:
+          path: spec.validationFailureAction
+          value: Audit
+
+  - it: sets failurePolicy Fail when configured
+    set:
+      supplementalSecurityPolicies.policies.restrict-external-ips.failurePolicy: Fail
+    asserts:
+      - equal:
+          path: spec.failurePolicy
+          value: Fail
