@@ -87,9 +87,9 @@ supplementalSecurityPolicies:
     restrict-external-ips:
       enabled: true
       mode: Audit
-      # "Ignore" fails open if Kyverno is down. Unset keeps
-      # the Kyverno default ("Fail").
-      # failurePolicy: Ignore
+      # "Ignore" fails open if Kyverno is down. Empty keeps the Kyverno default ("Fail").
+      # This must be a real value, not a comment: the values schema is generated from this file.
+      failurePolicy: ""
 
     # restrict-sa-automount-sa-token ensures that ServiceAccounts do not automatically mount ServiceAccount tokens.
     restrict-sa-automount-sa-token:
